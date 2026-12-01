@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 对应 StudentMapper 接口：namespace 必须是接口全限定名，id 必须和方法名一致 -->
+<mapper namespace="com.jiayuan.study_warning.mapper.StudentMapper">
+
+    <resultMap id="StudentResultMap" type="com.jiayuan.study_warning.entity.Student">
+        <id property="id" column="id"/>
+        <result property="studentNo" column="student_no"/>
+        <result property="name" column="name"/>
+        <result property="grade" column="grade"/>
+        <result property="major" column="major"/>
+        <result property="className" column="class_name"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, student_no, name, grade, major, class_name, create_time
+    </sql>
+
+    <select id="selectAll" resultMap="StudentResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM student
+        ORDER BY id
+    </select>
+
+    <select id="selectById" parameterType="long" resultMap="StudentResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM student
+        WHERE id = #{id}
+    </select>
+
+    <select id="findByStudentNo" parameterType="string" resultMap="StudentResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM student
+        WHERE student_no = #{studentNo}
+    </select>
+
+    <!-- useGeneratedKeys：插入后把自增主键回填到实体 id 上 -->
+    <insert id="insert" parameterType="com.jiayuan.study_warning.entity.Student"
+            useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO student (student_no, name, grade, major, class_name)
+        VALUES (#{studentNo}, #{name}, #{grade}, #{major}, #{className})
+    </insert>
+
+    <update id="update" parameterType="com.jiayuan.study_warning.entity.Student">
+        UPDATE student
+        <set>
+            <if test="studentNo != null and studentNo != ''">student_no = #{studentNo},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="grade != null">grade = #{grade},</if>
+            <if test="major != null">major = #{major},</if>
+            <if test="className != null">class_name = #{className},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="long">
+        DELETE FROM student WHERE id = #{id}
+    </delete>
+
+</mapper>

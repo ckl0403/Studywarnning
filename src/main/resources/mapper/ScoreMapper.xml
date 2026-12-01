@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jiayuan.study_warning.mapper.ScoreMapper">
+
+    <resultMap id="ScoreResultMap" type="com.jiayuan.study_warning.entity.Score">
+        <id property="id" column="id"/>
+        <result property="studentId" column="student_id"/>
+        <result property="courseName" column="course_name"/>
+        <result property="credit" column="credit"/>
+        <result property="scoreValue" column="score_value"/>
+        <result property="semester" column="semester"/>
+        <result property="isFail" column="is_fail"/>
+        <!-- 联表查出来的字段，score 表里没有 student_name 这一列 -->
+        <result property="studentName" column="student_name"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, student_id, course_name, credit, score_value, semester, is_fail
+    </sql>
+
+    <!-- 某个学生的全部成绩，按学期、id 排序 -->
+    <select id="selectByStudentId" parameterType="long" resultMap="ScoreResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM score
+        WHERE student_id = #{studentId}
+        ORDER BY semester, id
+    </select>
+
+    <!-- 所有不及格记录：JOIN student 把姓名一起带出来，前端就不用再查一次 -->
+    <select id="selectFailed" resultMap="ScoreResultMap">
+        SELECT s.id,
+               s.student_id,
+               s.course_name,
+               s.credit,
+               s.score_value,
+               s.semester,
+               s.is_fail,
+               st.name AS student_name
+        FROM score s
+        JOIN student st ON st.id = s.student_id
+        WHERE s.is_fail = TRUE
+        ORDER BY s.student_id, s.id
+    </select>
+
+    <!-- useGeneratedKeys：插入后把自增主键回填到实体的 id 上 -->
+    <insert id="insert" parameterType="com.jiayuan.study_warning.entity.Score"
+            useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO score (student_id, course_name, credit, score_value, semester, is_fail)
+        VALUES (#{studentId}, #{courseName}, #{credit}, #{scoreValue}, #{semester}, #{isFail})
+    </insert>
+
+    <!-- 只数行数，不需要查具体字段，所以直接返回 int -->
+    <select id="countFailedByStudentId" parameterType="long" resultType="int">
+        SELECT COUNT(*)
+        FROM score
+        WHERE student_id = #{studentId}
+          AND is_fail = TRUE
+    </select>
+
+</mapper>
